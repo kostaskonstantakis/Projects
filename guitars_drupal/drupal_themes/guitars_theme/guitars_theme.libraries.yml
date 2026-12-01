@@ -2,12 +2,17 @@ global-styling:
   css:
     theme:
       css/style.css: {}
+      css/vendor/font-awesome/css/font-awesome.min.css: {}
+      css/vendor/splide/splide.min.css: {}
+      css/vendor/splide/splide-core.min.css: {}
+      css/vendor/splide/splide-default.min.css: {}
 guitars-scripts:
   js:
+    js/translations.js: {}
+    js/splide.min.js: {}
     js/guitars.js: {}
   dependencies:
     - core/drupal
-    - core/jquery
 guitars-audio:
   js:
     js/audio.js: {}

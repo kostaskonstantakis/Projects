@@ -1,188 +1,58 @@
-# Guitars Drupal Setup Guide
+# Drupal 11 setup
 
-This document explains how to set up and use the guitars_drupal project so that guitars are displayed with the same layout and functionality as the `guitars` and `guitars_tailwind` projects.
+## Start and install Drupal
 
-## Architecture
+1. Install Docker Desktop and run `docker compose up -d`.
+2. Visit `http://localhost:8080` and complete the Drupal installer.
+3. Select **PostgreSQL** as the database type and enter:
+   - Host: `db`
+   - Database: `drupal`
+   - Username: `drupal`
+   - Password: `drupal`
+   - Port: `5432`
+4. Sign in with the administrator account you created.
+5. Set **Guitars Theme** as the default theme at `/admin/appearance`.
+6. Enable **Guitars Import** at `/admin/modules`.
+7. Import the collection at `/admin/config/guitars/import`.
 
-The guitars_drupal project is a Drupal-based implementation with:
+The module provisions the Guitar content type and its fields, creates the
+Guitars view, and sets that view as the front page. The import form is
+administrator-only, uses Drupal Form API's CSRF protection, and updates existing
+records by title when run again.
 
-1. **Guitars Import Module** (`drupal_modules/guitars_import/`)
-   - Creates a "Guitar" content type with fields: `field_image`, `field_type`, and `body` (description)
-   - Provides an import controller that reads guitar data from `guitars.json`
-   - Includes a Drupal view (`views.view.guitars.yml`) that displays all guitars
+## Theme and content
 
-2. **Guitars Theme** (`drupal_themes/guitars_theme/`)
-   - Uses Tailwind CSS with custom styling
-   - Includes view template (`views-view-unformatted--guitars.html.twig`) for rendering guitars
-   - Loads JavaScript for interactivity (filters, search, orientations, dark mode, lightbox)
-   - CSS and JS files are styled identically to the `guitars` project
+- Theme source: `drupal_themes/guitars_theme`
+- Twig templates: `drupal_themes/guitars_theme/templates`
+- Tailwind source and compiled CSS: `css/input.css` and `css/style.css`
+- JavaScript translations and interactions: `js/translations.js`,
+  `js/guitars.js`, and `js/audio.js`
+- Guitar data: `drupal_modules/guitars_import/data/guitars.json`
+- Guitar images are bundled with the theme and copied to Drupal's public files
+  directory by the import form.
 
-## Initial Setup
+Tailwind rebuilds automatically in the `tailwind` service. To run a one-time
+build, use `docker compose exec tailwind npm run build`. Clear Drupal caches
+after changing Twig templates or theme libraries.
 
-### 1. Install Docker and Start Containers
+## Accessibility and search metadata
 
-```bash
-cd /path/to/guitars_drupal
-docker compose up -d
-```
+The theme includes a skip link, semantic headings and landmarks, explicit form
+labels, keyboard-operable gallery controls, translated accessible names,
+visible focus styles, reduced-motion handling, live filter results, and a
+focus-managed lightbox. Gallery images have descriptive alternative text and
+intrinsic dimensions.
 
-This starts:
-- Drupal at `http://localhost:8080`
-- MySQL database
-- Tailwind CSS compiler
-
-### 2. Install Drupal
-
-Visit `http://localhost:8080` and follow the installer:
-- Database host: `db`
-- Database name: `drupal`
-- Database user: `drupal`
-- Database password: `drupal`
-
-### 3. Install and Activate Theme
-
-After Drupal installation:
-
-1. Go to `/admin/appearance`
-2. Find "Guitars Theme" in the list
-3. Click "Install and set as default"
-
-### 4. Install and Activate Modules
-
-1. Go to `/admin/modules`
-2. Enable **Guitars Import** module
-3. Save
-
-When enabled, the module will:
-- Create the "Guitar" content type with required fields
-- Create the "Guitars" view
-- Set up the view page at `/guitars`
-
-### 5. Import Guitar Data
-
-1. Go to `/admin/config/guitars/import`
-2. Click the form to import guitars from `data/guitars.json`
-3. The module will create guitar nodes with:
-   - Titles
-   - Descriptions
-   - Images (automatically copied to Drupal public files directory)
-   - Guitar types (electric, bass, acoustic, etc.)
-
-### 6. View the Guitars
-
-Visit `/guitars` to see the guitars display with:
-- **Language selector** (English, Ελληνικά, Русский)
-- **Search filter**
-- **Sort options** (Default, Newest, By Type, A-Z)
-- **Orientation controls** (Vertical, Horizontal, Slideshow)
-- **Type filter** (All, Electric Guitar, Bass, Acoustic, etc.)
-- **Dark mode toggle**
-- **Lightbox** for enlarged images
-
-## Guitar Data Format
-
-The `data/guitars.json` file contains guitar data with the following structure:
-
-```json
-[
-  {
-    "title": "Guitar Name",
-    "description": "Full description of the guitar",
-    "img": "css/media/guitar-image.png",
-    "type": "electric"
-  }
-]
-```
-
-### Supported Types
-
-- `electric` - Standard electric guitar
-- `electric 7string` - Electric 7-string guitar
-- `electric signature` - Electric signature model
-- `electric baritone` - Electric baritone guitar
-- `bass` - Bass guitar
-- `acoustic` - Acoustic guitar
-- `ukulele` - Ukulele
-
-## Styling and Customization
-
-### CSS
-
-- **Source**: `drupal_themes/guitars_theme/tailwind/input.css`
-- **Compiled**: `drupal_themes/guitars_theme/css/output.css`
-- Tailwind CSS is automatically rebuilt when you edit files (via Docker container)
-
-### JavaScript
-
-- **Location**: `drupal_themes/guitars_theme/js/guitars.js`
-- Handles dark mode, filters, search, orientations, and lightbox functionality
-- Automatically loaded by the theme library
-
-### View Template
-
-- **Location**: `drupal_themes/guitars_theme/templates/views/views-view-unformatted--guitars.html.twig`
-- Renders individual guitar nodes with correct CSS classes
-- Extracts guitar type, description, and image URL from Drupal entity
+The page provides a unique title, descriptive meta text, canonical URL, and
+Open Graph metadata. Confirm the final accessibility, SEO, and performance
+scores against the deployed URL: Lighthouse scores depend on the browser,
+environment, Drupal configuration, and hosting performance.
 
 ## Troubleshooting
 
-### Guitars not displaying
-- Check that the "Guitars Theme" is set as default theme
-- Ensure the "Guitars Import" module is enabled
-- Visit `/admin/config/guitars/import` to import guitar data
-
-### Images not showing
-- Verify that `css/media/` directory contains all guitar image files
-- Check Drupal file permissions on `public://` directory
-- Run the import again to copy images to Drupal public files directory
-
-### View not accessible at `/guitars`
-- Clear Drupal caches at `/admin/config/development/performance`
-- Ensure the Guitars view is enabled and set to display at page path `/guitars`
-
-### Styles not applying
-- Rebuild Tailwind CSS: `docker exec guitars_drupal-tailwind-1 npm run build`
-- Clear Drupal theme cache at `/admin/config/development/performance`
-- Hard refresh browser cache (Ctrl+Shift+R or Cmd+Shift+R)
-
-## Development
-
-### Watch Tailwind CSS Changes
-
-Tailwind is automatically watched inside Docker. To rebuild manually:
-
-```bash
-docker exec guitars_drupal-tailwind-1 npm run build
-```
-
-### Modify Guitar Data
-
-1. Edit `drupal_modules/guitars_import/data/guitars.json`
-2. Delete existing guitar nodes (or they won't be re-imported due to duplicate checking)
-3. Visit `/admin/config/guitars/import` to re-import
-
-### Add New Content Type Fields
-
-1. Edit `guitars_import.install` hook_install() function
-2. Add field definitions
-3. Uninstall and reinstall the module via `/admin/modules`
-
-## Comparison with Other Projects
-
-All three projects display guitars identically:
-
-- **guitars** - Pure HTML/CSS/JS (no framework)
-- **guitars_tailwind** - HTML with Tailwind CSS
-- **guitars_drupal** - Drupal with database-backed guitar nodes
-
-All three share:
-- Same CSS styling for layouts and animations
-- Same JavaScript functionality for filters and interactivity
-- Same guitar data and descriptions
-- Same view template structure (CSS classes and HTML markup)
-
-## Additional Resources
-
-- [Drupal Views Documentation](https://www.drupal.org/docs/8/core/modules/views)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [Drupal Theme Development](https://www.drupal.org/docs/8/theming)
+- If the gallery is empty, check that the theme is default, the module is
+  enabled, and the import form completed without image warnings.
+- If theme changes do not appear, check the `tailwind` service and clear Drupal
+  caches.
+- The database is stored in the Compose `db_data` volume; do not remove it to
+  restart the site.

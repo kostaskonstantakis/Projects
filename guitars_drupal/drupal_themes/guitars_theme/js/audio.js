@@ -1,148 +1,118 @@
-// Guitar Collection Audio - Background Music + Hover Melodies
-// Χρησιμοποιεί Web Audio API για αρπέτα background + hover συχνότητες
+(function () {
+  'use strict';
 
-(function() {
-    'use strict';
+  const toggle = document.getElementById('audio-toggle');
+  const status = document.getElementById('audio-status');
+  const gallery = document.getElementById('guitars-section');
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  const frequencies = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 493.88, 261.63];
+  const sequence = [392, 493.88, 587.33, 783.99, 587.33, 493.88];
+  let audioContext = null;
+  let isPlaying = false;
+  let sequenceIndex = 0;
+  let timer = null;
 
-    // Audio Context
-    var audioContext = null;
-    var backgroundOscillator = null;
-    var backgroundGain = null;
-    var isBackgroundPlaying = false;
-
-    // Note frequencies (A4 = 440Hz)
-    var noteFrequencies = {
-        'C4': 261.63,
-        'D4': 293.66,
-        'E4': 329.63,
-        'F4': 349.23,
-        'G4': 392.00,
-        'A4': 440.00,
-        'B4': 493.88,
-        'C5': 523.25,
-        'D5': 587.33,
-        'E5': 659.25,
-        'F5': 698.46,
-        'G5': 783.99,
-        'A5': 880.00
-    };
-
-    // Hover notes for each guitar (8 guitars = 8 different notes)
-    var hoverNotes = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B4', 'C4'];
-
-    function initAudioContext() {
-        if (!audioContext) {
-            audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        return audioContext;
+  if (!toggle || !AudioContextConstructor) {
+    if (toggle) {
+      toggle.disabled = true;
+      const language = window.currentLanguage || 'en';
+      const translation = window.translations && window.translations[language];
+      toggle.setAttribute('aria-label', translation
+        ? translation.audio_unsupported
+        : 'Audio is not supported by this browser');
     }
+    return;
+  }
 
-    // Background Arpeggio (παίζει ένα απλό riff)
-    function startBackgroundArpeggio() {
-        if (isBackgroundPlaying) return;
-        
-        initAudioContext();
-        isBackgroundPlaying = true;
+  function playTone(frequency, duration, volume, waveform) {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = waveform;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(volume, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  }
 
-        // Arpeggio sequence
-        var arpSequence = ['G4', 'B4', 'D5', 'G5', 'D5', 'B4'];
-        var noteIndex = 0;
-        var noteTime = 0.4; // 400ms per note
-
-        function playNextNote() {
-            if (!isBackgroundPlaying) return;
-
-            var note = arpSequence[noteIndex % arpSequence.length];
-            var frequency = noteFrequencies[note];
-
-            var osc = audioContext.createOscillator();
-            var gain = audioContext.createGain();
-            var filter = audioContext.createBiquadFilter();
-
-            // Smooth gain envelope
-            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + noteTime * 0.8);
-
-            osc.frequency.value = frequency;
-            osc.type = 'triangle'; // Мягче звук для фона
-            filter.type = 'lowpass';
-            filter.frequency.value = 2000;
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioContext.destination);
-
-            osc.start(audioContext.currentTime);
-            osc.stop(audioContext.currentTime + noteTime * 0.9);
-
-            noteIndex++;
-            setTimeout(playNextNote, noteTime * 1000);
-        }
-
-        playNextNote();
+  function playNextBackgroundNote() {
+    if (!isPlaying) {
+      return;
     }
+    playTone(sequence[sequenceIndex % sequence.length], 0.32, 0.12, 'triangle');
+    sequenceIndex++;
+    timer = window.setTimeout(playNextBackgroundNote, 400);
+  }
 
-    function stopBackgroundArpeggio() {
-        isBackgroundPlaying = false;
+  function setPlaying(playing) {
+    isPlaying = playing;
+    toggle.textContent = playing ? '🔊' : '🔇';
+    toggle.setAttribute('aria-pressed', String(playing));
+    const language = window.currentLanguage || 'en';
+    const translation = window.translations && window.translations[language];
+    toggle.setAttribute('aria-label', translation
+      ? (playing ? translation.audio_stop_label : translation.audio_play_label)
+      : (playing ? 'Stop background music' : 'Play background music'));
+    if (status) {
+      status.textContent = translation
+        ? (playing ? translation.audio_on : translation.audio_off)
+        : (playing ? 'Background music is on.' : 'Background music is off.');
     }
-
-    // Hover Sound (κάθε κιθάρα παίζει ένα διαφορετικό note)
-    function playHoverNote(guitarIndex) {
-        initAudioContext();
-
-        var note = hoverNotes[guitarIndex % hoverNotes.length];
-        var frequency = noteFrequencies[note];
-
-        var osc = audioContext.createOscillator();
-        var gain = audioContext.createGain();
-        var filter = audioContext.createBiquadFilter();
-
-        // Pluck envelope - σαν κιθάρα που παίζεις
-        gain.gain.setValueAtTime(0.3, audioContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-
-        osc.frequency.value = frequency;
-        osc.type = 'sawtooth'; // Κιθάρα-like timbre
-        filter.type = 'highpass';
-        filter.frequency.value = 1500;
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioContext.destination);
-
-        osc.start(audioContext.currentTime);
-        osc.stop(audioContext.currentTime + 0.3);
+    if (playing) {
+      playNextBackgroundNote();
     }
-
-    // Κύρια λογική
-    window.GuitarAudio = {
-        start: startBackgroundArpeggio,
-        stop: stopBackgroundArpeggio,
-        playNote: playHoverNote,
-        isPlaying: function() { return isBackgroundPlaying; }
-    };
-
-    // Auto-start background on page load
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            startBackgroundArpeggio();
-        });
-    } else {
-        startBackgroundArpeggio();
+    else {
+      window.clearTimeout(timer);
     }
+  }
 
-    // Stop on page unload
-    window.addEventListener('beforeunload', function() {
-        stopBackgroundArpeggio();
+  toggle.addEventListener('click', function () {
+    if (!audioContext) {
+      audioContext = new AudioContextConstructor();
+    }
+    if (isPlaying) {
+      setPlaying(false);
+      return;
+    }
+    audioContext.resume().then(function () {
+      setPlaying(true);
+    }).catch(function () {
+      setPlaying(false);
+      if (status) {
+        const language = window.currentLanguage || 'en';
+        const translation = window.translations && window.translations[language];
+        status.textContent = translation
+          ? translation.audio_error
+          : 'Background audio could not be started.';
+      }
     });
+  });
 
-    // Attach hover listeners to guitar sections
-    setTimeout(function() {
-        var guitarSections = document.querySelectorAll('.guitar-section');
-        guitarSections.forEach(function(section, index) {
-            section.addEventListener('mouseenter', function() {
-                playHoverNote(index);
-            });
-        });
-    }, 500);
+  document.addEventListener('guitars:language-change', function (event) {
+    const translation = window.translations[event.detail.language];
+    toggle.setAttribute('aria-label', isPlaying ? translation.audio_stop_label : translation.audio_play_label);
+  });
+
+  if (gallery) {
+    gallery.addEventListener('pointerover', function (event) {
+      if (!isPlaying) {
+        return;
+      }
+      const card = event.target.closest('.guitar-section');
+      if (!card || card.contains(event.relatedTarget)) {
+        return;
+      }
+      const guitarIndex = Number(card.dataset.index) || 0;
+      playTone(frequencies[guitarIndex % frequencies.length], 0.25, 0.18, 'sawtooth');
+    });
+  }
+
+  window.addEventListener('pagehide', function () {
+    setPlaying(false);
+    if (audioContext) {
+      audioContext.close();
+    }
+  });
 })();

@@ -15,3 +15,19 @@ function guitars_theme_theme_suggestions_page_alter(array &$suggestions, array $
     $suggestions[] = 'page__front';
   }
 }
+
+/**
+ * Supplies the guitar view's result entities to its gallery template.
+ */
+function guitars_theme_preprocess_views_view_unformatted(array &$variables): void {
+  if (!isset($variables['view']) || $variables['view']->id() !== 'guitars') {
+    return;
+  }
+
+  $variables['guitar_entities'] = [];
+  foreach ($variables['view']->result as $result) {
+    if (isset($result->_entity)) {
+      $variables['guitar_entities'][] = $result->_entity;
+    }
+  }
+}

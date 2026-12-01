@@ -3,60 +3,88 @@
     "title": "Schecter Blackjack ATX C1",
     "description": "Schecter Blackjack ATX C1. My fave guitar of all time! I got this second hand in 2016.",
     "img": "css/media/schecter-blackjack.png",
-    "type": "electric"
+    "type": "electric",
+    "status": "current",
+    "index": 0
   },
   {
     "title": "Solar A2.7 TBR Trans Blood Red Matte",
     "description": "Solar A2.7 TBR Trans Blood Red Matte. I got this one also second hand in 2019.",
-    "img": "css/media/solar-a2-7-red-matte.png",
-    "type": "electric 7string"
+    "img": "css/media/A2.7TBR.png",
+    "type": "electric 7string",
+    "status": "current",
+    "index": 1
   },
   {
     "title": "Kirk Hammett Washburn Student Series",
     "description": "Kirk Hammett Washburn Student Series. My first guitar ever, back in 2009! The literal OG!",
-    "img": "css/media/kirk-hammett-washburn.png",
-    "type": "electric signature"
+    "img": "css/media/hammett-final2.png",
+    "type": "electric signature",
+    "status": "current",
+    "index": 2
   },
   {
     "title": "Cort B4 Element Bass",
-    "description": "Cort B4 Element Bass. I bought it in 2022 from Kagmakis Guitars in Erxarheia.",
+    "description": "Cort B4 Element Bass. Sold. I bought it in 2022 from Kagmakis Guitars in Erxarheia.",
     "img": "css/media/cort-b4-element.png",
-    "type": "bass"
+    "type": "bass",
+    "status": "old",
+    "index": 3
   },
   {
     "title": "Fender Squier Telemaster",
     "description": "Fender Squier Telemaster. I got this from Stolas Store in Kallithea, in 2022.",
     "img": "css/media/squier-telecaster.png",
-    "type": "electric"
+    "type": "electric",
+    "status": "current",
+    "index": 4
   },
   {
     "title": "Fender Squier Stagemaster",
     "description": "Fender Squier Stagemaster. Another happy purchase from Kagmakis Guitars, also in 2022.",
     "img": "css/media/squier-stagemaster.png",
-    "type": "electric"
+    "type": "electric",
+    "status": "current",
+    "index": 5
   },
   {
     "title": "Yamaha APX 600 Natural acoustic",
-    "description": "Yamaha APX 600 Natural acoustic. I ordered this one along with the Misha Mansoor signature guitar from Thomann, in 2021.",
+    "description": "Yamaha APX 600 Natural acoustic. Sold. I ordered this one along with the Misha Mansoor signature guitar from Thomann, in 2021.",
     "img": "css/media/yamaha-acoustic.png",
-    "type": "acoustic"
+    "type": "acoustic",
+    "status": "old",
+    "index": 6
   },
   {
     "title": "Harley Benton JA123 baritone",
     "description": "Harley Benton JA123 baritone. I once again purchased this one from Thomann, during the 2025 Christmas holidays.",
     "img": "css/media/harley-benton-ja123-baritone.png",
-    "type": "electric baritone"
+    "type": "electric baritone",
+    "status": "current",
+    "index": 7
   },
   {
     "title": "Jackson Pro Misha Mansoor Juggernaut HT6QM CB",
     "description": "Jackson Pro Misha Mansoor Juggernaut HT6QM CB, since 2021. I love Misha's bands, Periphery & Haunted Shores!",
     "img": "css/media/jackson-misha-mansoor-juggernaut.png",
-    "type": "electric signature"
+    "type": "electric signature",
+    "status": "current",
+    "index": 8
   },
   {
     "title": "Mahalo Purple Ukulele",
     "description": "Mahalo Purple Ukulele. A fun addition to my collection for relaxing and playing some different music styles!",
-    "img": "css/media/mahalo-ukulele-purple.jpg",
-    "type": "ukulele"
+    "img": "css/media/mahalo_ukulele_purple.png",
+    "type": "ukulele",
+    "status": "current",
+    "index": 9
+  },
+  {
+    "title": "Cort guitar",
+    "description": "Cort guitar. A new addition to my collection.",
+    "img": "css/media/cort.png",
+    "type": "electric",
+    "status": "current",
+    "index": 10
   }
 ]

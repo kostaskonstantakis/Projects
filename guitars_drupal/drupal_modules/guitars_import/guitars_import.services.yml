@@ -1,0 +1,10 @@
+services:
+  guitars_import.importer:
+    class: Drupal\guitars_import\Service\GuitarImporter
+    arguments:
+      - '@extension.list.module'
+      - '@extension.list.theme'
+      - '@entity_type.manager'
+      - '@file_system'
+      - '@file.repository'
+      - '@string_translation'

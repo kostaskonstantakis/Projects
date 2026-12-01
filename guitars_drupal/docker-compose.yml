@@ -8,22 +8,30 @@ services:
       POSTGRES_PASSWORD: drupal
     volumes:
       - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drupal -d drupal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   drupal:
-    image: drupal:10-apache
+    image: drupal:11-apache
     container_name: drupal_app
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "8080:80"
-    environment:
-      DRUPAL_DB_HOST: db
-      DRUPAL_DB_NAME: drupal
-      DRUPAL_DB_USER: drupal
-      DRUPAL_DB_PASSWORD: drupal
     volumes:
       - ./drupal_modules:/var/www/html/modules/custom
       - ./drupal_themes:/var/www/html/themes/custom
       - ./drupal_profiles:/var/www/html/profiles/custom
       - ./drupal_files:/var/www/html/sites/default/files
+  tailwind:
+    image: node:22-alpine
+    container_name: guitars_drupal_tailwind
+    working_dir: /theme
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./drupal_themes/guitars_theme:/theme
 volumes:
   db_data:

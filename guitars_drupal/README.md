@@ -1,43 +1,37 @@
 # guitars_drupal
 
-Drupal + Tailwind + Docker Desktop starter for the guitars site.
+Drupal 11 implementation of the guitar collection, using a custom Drupal theme,
+PostgreSQL, and a Tailwind CSS watcher.
 
-## Start
+## Start the containers
 
 ```bash
 docker compose up -d
 ```
 
-- Drupal: http://localhost:8080
-- DB host in installer: `db`
-- DB name/user/password: `drupal`
+Open `http://localhost:8080` and complete the Drupal installer with:
 
-## Theme
+- Database type: PostgreSQL
+- Database host: `db`
+- Database name/user/password: `drupal`
+- Port: `5432`
 
-Custom theme is at:
+In Docker Desktop, open the `guitars_drupal` Compose project and click the
+Drupal port (`8080:80`) to open the installer/site in your browser.
 
-`drupal_themes/guitars_theme`
+Then set **Guitars Theme** as the default theme in `/admin/appearance`, enable
+**Guitars Import** in `/admin/modules`, and import the collection at
+`/admin/config/guitars/import`. The front page is set to the guitars view when
+the module is installed.
 
-Tailwind source:
+## Development
 
-`drupal_themes/guitars_theme/tailwind/input.css`
-
-Compiled output (served by Drupal):
-
-`drupal_themes/guitars_theme/css/output.css`
-
-## Tailwind Watch
-
-The `tailwind` container runs:
+The theme is in `drupal_themes/guitars_theme`. Tailwind watches the Twig and JS
+sources and writes the stylesheet used by Drupal. To build once:
 
 ```bash
-npm install && npm run dev
+docker compose exec tailwind npm run build
 ```
 
-so CSS rebuilds automatically when you edit Twig/CSS/JS in the theme.
-
-## After first install
-
-1. Open Drupal admin: `/admin/appearance`
-2. Install and set default theme: **Guitars Theme**
-3. Clear caches if needed.
+The import form is administrator-only and can be safely submitted again; it
+updates matching guitar records instead of creating duplicates.
